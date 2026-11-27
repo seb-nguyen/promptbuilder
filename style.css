@@ -1,0 +1,1547 @@
+/* =========================================================
+   PROMPT BUILDER · style.css
+   Theme: a classic Macintosh desktop (1984 to the System 7 era).
+   Mostly black and white, a dithered gray desktop, windows
+   with striped title bars, and one soft accent: the yellow of
+   the old "Help balloons".
+
+   Sections in this file:
+     1. Design tokens (colors, fonts, sizes we reuse)
+     2. Basics (page, text, focus outlines)
+     3. Menu bar
+     4. Header (title, steps, sticky note)
+     5. Windows (the Mac-style boxes)
+     6. Form fields and controls
+     7. Buttons
+     8. Prompt preview + strength meter
+     9. Fix-it cards
+    10. Pop-ups: dialogs, toast, alert box
+    11. Floating button, trash can, footer
+    12. Bigger screens / smaller screens
+    13. Reduced motion
+   ========================================================= */
+
+
+/* ---------- 1. DESIGN TOKENS ----------
+   Change a value here and it changes everywhere. */
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --gray-1: #f2f2f2;       /* very light panels */
+  --gray-2: #c9c9c9;       /* bevels, inset shadows */
+  --gray-text: #555;       /* helper text (7:1 contrast on white) */
+  --balloon: #fff3a6;      /* our ONE accent color, used sparingly */
+
+  /* The desktop: two grays in a tiny checkerboard = "dithering" */
+  --desk-light: #dcdcdc;
+  --desk-dark: #b4b4b4;
+
+  --font-pixel: "Pixelify Sans", "Chicago", ui-monospace, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --menubar-h: 32px;
+  --shadow: 3px 3px 0 var(--ink);      /* hard shadow, no blur */
+  --shadow-lift: 6px 6px 0 var(--ink);
+}
+
+
+/* ---------- 2. BASICS ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* when we jump to a section, leave room for the menu bar */
+  scroll-padding-top: calc(var(--menubar-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding-top: var(--menubar-h);
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  /* The dithered desktop pattern, made with CSS only (no image) */
+  background-color: var(--desk-light);
+  background-image: conic-gradient(var(--desk-dark) 25%, transparent 0 50%, var(--desk-dark) 0 75%, transparent 0);
+  background-size: 4px 4px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+code {
+  font-family: var(--font-body);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Visible focus outline for keyboard users (thick and black, easy to see on a projector) */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Hide the icon sprite sheet itself */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon,
+svg {
+  shape-rendering: crispEdges;  /* keeps the pixel icons sharp */
+}
+
+/* Hidden until a keyboard user presses Tab */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-pixel);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: calc(var(--menubar-h) + 8px);
+}
+
+main:focus {
+  outline: none;
+}
+
+
+/* ---------- 3. MENU BAR ---------- */
+.menubar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--menubar-h);
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 0 10px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+}
+
+.menus {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-title {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-title--app {
+  font-weight: 700;
+}
+
+.menu-title .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* An open menu title turns black, like the real thing */
+.menu-title:hover,
+.menu-title[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.menu-title:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.menu-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 230px;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+  animation: menu-drop 0.12s steps(2);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 7px 18px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+  outline: none;
+}
+
+.menu-sep {
+  margin: 4px 0;
+  border-top: 2px dotted var(--gray-2);
+}
+
+.menubar-clock {
+  align-self: center;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes menu-drop {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+
+/* ---------- 4. HEADER ---------- */
+.desktop {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 26px 18px 40px;
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  padding: 18px 0 34px;
+}
+
+/* The big title looks like a selected desktop label, a bit crooked on purpose */
+.hero h1 {
+  display: inline-block;
+  margin: 0;
+  padding: 0.12em 0.32em 0.2em;
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--paper);
+  background: var(--ink);
+  transform: rotate(-1.6deg);
+  /* white "paper" peeking out behind it, with a black outline */
+  box-shadow: 7px 7px 0 0 var(--paper), 7px 7px 0 2px var(--ink);
+}
+
+.tagline {
+  display: inline-block;
+  margin: 22px 0 0 14px;
+  padding: 5px 12px;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+  transform: rotate(0.8deg);
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* The 3 steps, like icons sitting on the desktop */
+.steps {
+  display: flex;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 92px;
+  text-align: center;
+}
+
+/* little arrow between the steps */
+.step + .step::before {
+  content: "→" / "";
+  position: absolute;
+  left: -24px;
+  top: 12px;
+  padding: 0 2px;
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  line-height: 1;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.step-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.step-label {
+  padding: 1px 6px;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  line-height: 1.25;
+  background: var(--paper);
+}
+
+/* "New to vibecoding?" looks like a yellow Help balloon */
+.balloon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 8px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--balloon);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.balloon-btn::after {               /* the balloon's little tail */
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: -9px;
+  width: 12px;
+  height: 12px;
+  background: var(--balloon);
+  border-left: 2px solid var(--ink);
+  border-top: 2px solid var(--ink);
+  transform: skewX(-30deg) rotate(20deg);
+}
+
+.balloon-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.balloon-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.balloon-q {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+/* Sticky notes: crooked, yellow, short. */
+.sticky {
+  max-width: 250px;
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  line-height: 1.35;
+  background: var(--balloon);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+  transform: rotate(2.5deg);
+}
+
+/* On small screens the note just sits under the toolbar */
+.sticky--form {
+  max-width: 300px;
+  margin: 16px 0 0 auto;
+  transform: rotate(1.5deg);
+}
+
+
+/* ---------- 5. WINDOWS ---------- */
+.window {
+  min-width: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+}
+
+/* Title bar: horizontal pinstripes, title in the middle, close box on the left */
+.titlebar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 26px;
+  padding: 4px 3px;
+  border-bottom: 2px solid var(--ink);
+  background-image: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 2px);
+  background-clip: content-box;
+}
+
+.window-title {
+  grid-column: 2;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 16px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--paper);
+}
+
+/* The little square box. Clicking it rolls the window up ("window shade"). */
+.shade-box {
+  position: relative;
+  grid-column: 1;
+  justify-self: start;
+  width: 15px;
+  height: 15px;
+  margin-left: 7px;
+  padding: 0;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--paper);
+  cursor: pointer;
+}
+
+.shade-box::after {           /* invisible bigger hit area, easier to tap on phones */
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+.shade-box:hover {
+  background-image:
+    linear-gradient(var(--ink), var(--ink)),
+    linear-gradient(var(--ink), var(--ink));
+  background-size: 1.5px 100%, 100% 1.5px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.shade-box:active {
+  background: var(--ink);
+}
+
+/* When another window is being used, this one goes "inactive" (no stripes), like System 7 */
+body:has(.builder .window:focus-within, .fixit-window:focus-within) .window:not(:focus-within):not(.dialog) > .titlebar {
+  background-image: none;
+}
+
+body:has(.builder .window:focus-within, .fixit-window:focus-within) .window:not(:focus-within):not(.dialog) > .titlebar .window-title {
+  color: #6b6b6b;
+}
+
+/* Finder-style info strip under the title bar ("17 items · 28 MB available") */
+.infobar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 12px;
+  font-size: 13px;
+  border-bottom: 3px double var(--ink);
+}
+
+.window-body {
+  padding: 18px 20px 22px;
+}
+
+/* Rolled-up window: only the title bar stays */
+.window.is-shaded > :not(.titlebar) {
+  display: none;
+}
+
+.window.is-shaded > .titlebar {
+  border-bottom: 0;
+}
+
+
+/* ---------- 6. FORM FIELDS AND CONTROLS ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.toolbar-note {
+  flex-basis: 100%;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--gray-text);
+}
+
+.field {
+  min-width: 0;
+  margin: 0;
+  padding: 18px 0;
+  border: 0;
+  border-top: 1px dashed var(--ink);
+}
+
+.field:first-child {
+  border-top: 0;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 3px;
+  padding: 0;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 20px;
+  font-size: 12px;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.helper {
+  margin: 0 0 9px;
+  font-size: 13px;
+  color: var(--gray-text);
+}
+
+.optional {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--gray-text);
+}
+
+/* Text boxes look "pressed in" (inset), like old Mac fields */
+.input {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 16px;        /* 16px stops phones from zooming in */
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 var(--gray-2);
+}
+
+.input::placeholder {
+  color: #767676;
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+  background: #fffbe3;
+}
+
+textarea.input {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Dropdowns look like old Mac pop-up menus: shadow + little triangle */
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h10v1H0zM1 1h8v1H1zM2 2h6v1H2zM3 3h4v1H3zM4 4h2v1H4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 6px;
+}
+
+/* Checkboxes: a square that shows an X when ticked */
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 0 14px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 2px;
+  font-size: 15px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.check input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  background-color: var(--paper);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.check input:checked {
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - 1.1px), var(--ink) calc(50% - 1.1px) calc(50% + 1.1px), transparent calc(50% + 1.1px)),
+    linear-gradient(-45deg, transparent calc(50% - 1.1px), var(--ink) calc(50% - 1.1px) calc(50% + 1.1px), transparent calc(50% + 1.1px));
+}
+
+.check:hover input:not(:checked) {
+  box-shadow: inset 2px 2px 0 var(--gray-2);
+}
+
+.check input:checked + span {
+  font-weight: 600;
+}
+
+.check--small {
+  min-height: 36px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+/* "+ custom page" box and its chips */
+.adder {
+  margin-top: 10px;
+}
+
+.adder-label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+}
+
+.adder-row {
+  display: flex;
+  gap: 8px;
+}
+
+.adder-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips:empty {
+  display: none;
+}
+
+/* Chips look like a selected file label: black with white text */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 2px 2px 10px;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  color: var(--paper);
+  background: var(--ink);
+  animation: pop-in 0.18s steps(3);
+}
+
+.chip-remove {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--paper);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.chip-remove:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.chip-remove:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -4px;
+}
+
+/* Look & feel sub-parts */
+.sub + .sub {
+  margin-top: 14px;
+}
+
+.sub-label {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+}
+
+.color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.color-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.color-pick span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.color-pick code {
+  font-size: 13px;
+  color: var(--gray-text);
+}
+
+input[type="color"] {
+  width: 52px;
+  height: 38px;
+  padding: 3px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid var(--ink);
+}
+
+input[type="color"]::-moz-color-swatch {
+  border: 1px solid var(--ink);
+}
+
+
+/* ---------- 7. BUTTONS ---------- */
+/* Classic Mac buttons: rounded rectangle, black border, turn black when pressed */
+.btn {
+  min-height: 40px;
+  padding: 6px 16px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn:hover {
+  background: var(--gray-1);
+}
+
+.btn:active {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.btn-small {
+  min-height: 38px;
+  padding: 4px 14px;
+  font-size: 15px;
+}
+
+/* The "default" button gets the famous thick double outline */
+.btn-default {
+  margin: 4px;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink);
+}
+
+.btn-big {
+  min-height: 46px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.btn.is-done {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+
+/* ---------- 8. PROMPT PREVIEW + STRENGTH ---------- */
+.preview-window {
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.prompt-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: 62vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.prompt-output {
+  margin: 0;
+  padding: 16px 18px 20px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prompt-output:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Headings inside the prompt get a black label so they're easy to spot */
+.prompt-output .p-h {
+  display: inline-block;
+  padding: 0 6px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* Blinking cursor at the end, like a text editor */
+.prompt-output::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background: var(--ink);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Old-school scrollbars (Chrome, Edge, Safari) */
+.prompt-scroll::-webkit-scrollbar {
+  width: 16px;
+}
+
+.prompt-scroll::-webkit-scrollbar-track {
+  border-left: 2px solid var(--ink);
+  background-color: var(--desk-light);
+  background-image: conic-gradient(var(--desk-dark) 25%, transparent 0 50%, var(--desk-dark) 0 75%, transparent 0);
+  background-size: 4px 4px;
+}
+
+.prompt-scroll::-webkit-scrollbar-thumb {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+/* Firefox doesn't do the fancy version, so it gets simple colors */
+@supports not selector(::-webkit-scrollbar) {
+  .prompt-scroll {
+    scrollbar-color: var(--ink) var(--desk-light);
+  }
+}
+
+.strength {
+  padding: 12px 16px 6px;
+  background: var(--gray-1);
+  border-top: 2px solid var(--ink);
+  box-shadow: inset 0 2px 0 var(--paper);
+}
+
+.strength-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+}
+
+.strength-top strong {
+  font-size: 17px;
+}
+
+/* The meter looks like the memory bar in "About This Macintosh" */
+.meter {
+  height: 18px;
+  padding: 2px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.meter-fill {
+  width: 0;
+  height: 100%;
+  transition: width 0.35s ease;
+  /* Weak = light dither */
+  background-color: var(--paper);
+  background-image: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* Okay = diagonal stripes */
+.meter[data-level="okay"] .meter-fill {
+  background-image: repeating-linear-gradient(-45deg, var(--ink) 0 3px, var(--paper) 3px 6px);
+  background-size: auto;
+}
+
+/* Strong = solid black */
+.meter[data-level="strong"] .meter-fill {
+  background: var(--ink);
+}
+
+.strength-hint {
+  min-height: 2.6em;
+  margin: 7px 0 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.preview-actions {
+  display: flex;
+  padding: 8px 16px 16px;
+  background: var(--gray-1);
+}
+
+.preview-actions .btn {
+  flex: 1;
+}
+
+
+/* ---------- 9. FIX-IT CARDS ---------- */
+.fixit-window {
+  margin-top: 54px;
+}
+
+.fixit-window:focus {
+  outline: none;
+}
+
+.fixit-intro {
+  max-width: 62ch;
+  margin: 0 0 22px;
+}
+
+.fixit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 30px 24px;
+  padding: 4px 4px 10px;
+}
+
+/* Cards are tiny windows, tossed onto the desk a little crooked */
+.card {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:nth-child(3n + 1) { transform: rotate(-0.7deg); }
+.card:nth-child(3n + 2) { transform: rotate(0.6deg) translateY(8px); }
+.card:nth-child(3n)     { transform: rotate(-0.25deg) translateY(-3px); }
+
+/* ...and they straighten up when you use them */
+.card:hover,
+.card:focus-within {
+  transform: none;
+  box-shadow: var(--shadow-lift);
+}
+
+.card .titlebar {
+  height: 24px;
+}
+
+.card .window-title {
+  font-size: 15px;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px 14px 14px;
+}
+
+.card-when {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--gray-text);
+}
+
+.card-when b {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The fill-in-the-blank sentence */
+.mad-lib {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 2.35;
+}
+
+.blank {
+  min-width: 9ch;
+  max-width: 100%;
+  padding: 1px 6px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--gray-1);
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  field-sizing: content;   /* grows as you type (newer browsers) */
+}
+
+.blank::placeholder {
+  color: #767676;
+  opacity: 1;
+}
+
+.blank:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  background: #fffbe3;
+}
+
+.card-preview-label {
+  margin: auto 0 4px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+}
+
+.card-preview {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--gray-1);
+  border: 1px dashed var(--ink);
+}
+
+.card-preview .gap {
+  padding: 0 2px;
+  background: var(--balloon);
+}
+
+.card .btn {
+  align-self: flex-start;
+}
+
+
+/* ---------- 10. POP-UPS ---------- */
+/* Dialog windows (the explainer + about box) */
+.dialog {
+  width: min(460px, calc(100vw - 28px));
+  max-height: calc(100vh - 40px);
+  padding: 0;
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  overflow: auto;
+}
+
+.dialog[open] {
+  animation: zoom-open 0.22s steps(4);
+}
+
+/* The page behind gets a dithered "dimmed" look */
+.dialog::backdrop {
+  background-color: rgba(255, 255, 255, 0.3);
+  background-image: conic-gradient(rgba(0, 0, 0, 0.3) 25%, transparent 0 50%, rgba(0, 0, 0, 0.3) 0 75%, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* Classic Mac "zoom" opening: grows out in a few chunky steps */
+@keyframes zoom-open {
+  from { transform: scale(0.3); opacity: 0.3; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.dialog-body {
+  padding: 18px 20px 18px;
+}
+
+.dialog-lead {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+/* The vibecoding loop as one row of icons */
+.loop {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 16px 0 14px;
+  padding: 12px 0;
+  list-style: none;
+  border-top: 1px dashed var(--ink);
+  border-bottom: 1px dashed var(--ink);
+}
+
+.loop li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.loop svg {
+  width: 32px;
+  height: 32px;
+}
+
+.loop li + li::before {
+  content: "›" / "";
+  position: absolute;
+  left: -6px;
+  top: 6px;
+  font-size: 18px;
+}
+
+.dialog-tips {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.dialog-tips li + li {
+  margin-top: 4px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* About box */
+.about-body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.about-body p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.about-icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.about-name {
+  font-family: var(--font-pixel);
+  font-size: 20px !important;
+  font-weight: 600;
+}
+
+.about-small {
+  font-size: 12.5px !important;
+  color: var(--gray-text);
+}
+
+.about-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px !important;
+  font-family: var(--font-pixel);
+}
+
+/* Inline "Are you sure?" box, styled like a Mac alert */
+.alert-box {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: center;
+  margin: 16px 0 0;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--ink);
+  animation: pop-in 0.2s steps(3);
+}
+
+.alert-box p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.alert-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.alert-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.85); }
+  to   { transform: scale(1); }
+}
+
+/* Toast: the small "Copied!" message */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  z-index: 70;
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  pointer-events: none;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+
+/* ---------- 11. FLOATING BUTTON, TRASH, FOOTER ---------- */
+.fab {
+  position: fixed;
+  right: 14px;
+  bottom: 16px;
+  z-index: 40;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.fab.is-hidden {
+  transform: translateY(160%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.trash {
+  display: none;            /* only shown on big screens, see below */
+  position: fixed;
+  right: 22px;
+  bottom: 20px;
+  z-index: 30;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.trash svg {
+  width: 40px;
+  height: 40px;
+}
+
+.trash span {
+  padding: 0 5px;
+  background: var(--paper);
+}
+
+.trash:hover span {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.site-footer {
+  margin-top: 46px;
+  text-align: center;
+}
+
+.site-footer p {
+  display: inline-block;
+  margin: 0;
+  padding: 5px 14px;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(-0.8deg);
+}
+
+
+/* ---------- 12. BIGGER / SMALLER SCREENS ----------
+   The base styles above are for phones (mobile-first).
+   These media queries add the laptop/projector layout. */
+
+/* Laptops and projectors: form on the left, preview on the right */
+@media (min-width: 900px) {
+  .desktop {
+    padding: 34px 28px 48px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-bottom: 40px;
+  }
+
+  .hero-side {
+    align-items: flex-end;
+    padding-bottom: 6px;
+  }
+
+  .builder {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 34px;
+    align-items: start;
+  }
+
+  /* The preview "sticks" while you scroll the form */
+  .preview-window {
+    position: sticky;
+    top: calc(var(--menubar-h) + 18px);
+    max-height: calc(100vh - var(--menubar-h) - 36px);
+    margin-top: 30px;          /* dropped a little lower, on purpose */
+  }
+
+  .prompt-scroll {
+    max-height: none;
+  }
+
+  .window-body {
+    padding: 20px 26px 26px;
+  }
+
+  .fab {
+    display: none;
+  }
+
+  .toast {
+    bottom: 32px;
+  }
+}
+
+/* Very wide screens: show the trash can in the corner */
+@media (min-width: 1360px) {
+  .trash {
+    display: flex;
+  }
+}
+
+/* Wide enough: the sticky note hangs off the corner of the form window */
+@media (min-width: 1100px) {
+  #form-window {
+    position: relative;
+  }
+
+  .sticky--form {
+    position: absolute;
+    top: 62px;
+    right: -26px;
+    z-index: 2;
+    max-width: 210px;
+    margin: 0;
+    transform: rotate(4deg);
+  }
+
+  .toolbar-note {
+    max-width: calc(100% - 210px);   /* leave room for the sticky note */
+  }
+}
+
+/* Phones */
+@media (max-width: 899px) {
+  .builder > * + * {
+    margin-top: 28px;
+  }
+
+}
+
+@media (max-width: 560px) {
+  .desktop {
+    padding: 18px 12px 96px;   /* extra bottom space so the floating button doesn't cover the footer */
+  }
+
+  .menubar {
+    padding: 0 4px;
+  }
+
+  .menu-title {
+    padding: 0 9px;
+  }
+
+  .menu-app-name,
+  .menubar-clock {
+    display: none;
+  }
+
+  .steps {
+    gap: 18px;
+  }
+
+  .step {
+    width: 84px;
+  }
+
+  .step + .step::before {
+    left: -18px;
+    font-size: 16px;
+  }
+
+  .window-body {
+    padding: 14px 14px 18px;
+  }
+
+  .infobar {
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+
+  .loop li {
+    font-size: 11px;
+  }
+
+  .loop svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+
+/* ---------- 13. REDUCED MOTION ----------
+   Some people get dizzy from animations. If their device says
+   "reduce motion", we turn ours off. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

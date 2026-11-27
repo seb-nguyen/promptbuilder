@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    PROMPT BUILDER
+    A little tool that turns a short form into a strong prompt
+    you can paste into an AI coding agent (like Codex).
+
+    Files:
+      index.html  -> the structure (what is on the page)   <- you are here
+      style.css   -> the look (colors, fonts, the old-Mac theme)
+      script.js   -> the brains (builds the prompt, copy button, saving)
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Builder · Tell the AI exactly what to build</title>
+  <meta name="description" content="Fill in a short form and get a clear, structured prompt to paste into an AI coding agent like Codex.">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Tiny floppy-disk icon for the browser tab, drawn as SVG right here (no image file needed) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1.5 1.5h11l2 2v11h-13z' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M4 2h7v4H4z'/%3E%3Cpath d='M8 3h2v2H8z' fill='%23fff'/%3E%3Cpath d='M3.5 9.5h9v5h-9z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E">
+
+  <!-- Fonts: Pixelify Sans (pixel look, for titles & buttons) + IBM Plex Mono (easy to read, for everything else) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- "defer" = load the script now, but run it after the page is built -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- Keyboard users can jump straight to the form -->
+  <a class="skip-link" href="#builder">Skip to the prompt builder</a>
+
+  <!-- =====================================================
+       ICONS
+       Little pixel icons, drawn once here and reused with <use>.
+       Each one is a 16x16 grid, like a real 1-bit Mac icon.
+       ===================================================== -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-floppy" viewBox="0 0 16 16">
+      <path d="M1.5 1.5h11l2 2v11h-13z" fill="#fff" stroke="#000"/>
+      <path d="M4 2h7v4H4z"/><path d="M8 3h2v2H8z" fill="#fff"/>
+      <path d="M3.5 9.5h9v5h-9z" fill="#fff" stroke="#000"/>
+    </symbol>
+    <symbol id="i-doc" viewBox="0 0 16 16">
+      <path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#000"/>
+      <path d="M9.5 1.5v3h3" fill="none" stroke="#000"/>
+      <path d="M5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z"/>
+    </symbol>
+    <symbol id="i-clip" viewBox="0 0 16 16">
+      <path d="M3.5 2.5h9v12h-9z" fill="#fff" stroke="#000"/>
+      <path d="M6 1h4v3H6z"/>
+      <path d="M5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z"/>
+    </symbol>
+    <symbol id="i-codex" viewBox="0 0 16 16">
+      <path d="M1.5 2.5h13v11h-13z" fill="#fff" stroke="#000"/>
+      <path d="M2 3h12v2H2z"/>
+      <path d="M4 7h1v1H4zM5 8h1v1H5zM4 9h1v1H4zM7 9h4v1H7z"/>
+    </symbol>
+    <symbol id="i-bubble" viewBox="0 0 16 16">
+      <path d="M1.5 2.5h13v8h-6l-3 3v-3h-4z" fill="#fff" stroke="#000"/>
+      <path d="M4 6h2v1H4zM7 6h2v1H7zM10 6h2v1h-2z"/>
+    </symbol>
+    <symbol id="i-mac" viewBox="0 0 16 16">
+      <path d="M3.5 1.5h9v10h-9z" fill="#fff" stroke="#000"/>
+      <path d="M5.5 3.5h5v5h-5z" fill="#fff" stroke="#000"/>
+      <path d="M7 5h1v1H7zM9 5h1v1H9zM7 7h3v1H7z"/>
+      <path d="M3.5 11.5h9v3h-9z" fill="#fff" stroke="#000"/>
+      <path d="M5 13h3v1H5z"/>
+    </symbol>
+    <symbol id="i-loupe" viewBox="0 0 16 16">
+      <circle cx="6.5" cy="6.5" r="4" fill="#fff" stroke="#000"/>
+      <path d="M10 10h2v1h1v1h1v2h-2v-1h-1v-1h-1z"/>
+    </symbol>
+    <symbol id="i-fix" viewBox="0 0 16 16">
+      <path d="M1.5 2.5h13v8h-6l-3 3v-3h-4z" fill="#fff" stroke="#000"/>
+      <path d="M7 4h2v3H7zM7 8h2v1H7z"/>
+    </symbol>
+    <symbol id="i-loop" viewBox="0 0 16 16">
+      <path d="M3.5 9.5v-5h7" fill="none" stroke="#000"/>
+      <path d="M10 2h1v5h-1zM11 3h1v3h-1zM12 4h1v1h-1z"/>
+      <path d="M12.5 6.5v5h-7" fill="none" stroke="#000"/>
+      <path d="M6 9h-1v5h1zM5 10h-1v3h1zM4 11h-1v1h1z"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 16 16">
+      <path d="M3.5 3.5h9v11h-9z" fill="#fff" stroke="#000"/>
+      <path d="M6.5 3.5v-2h3v2" fill="none" stroke="#000"/>
+      <path d="M2 3h12v1H2z"/>
+      <path d="M6 6h1v7H6zM9 6h1v7H9z"/>
+    </symbol>
+    <symbol id="i-caution" viewBox="0 0 16 16">
+      <path d="M8 1.5l6.5 12.5h-13z" fill="#fff" stroke="#000"/>
+      <path d="M7 5h2v5H7zM7 11h2v2H7z"/>
+    </symbol>
+  </svg>
+
+  <!-- =====================================================
+       MENU BAR (the strip across the top, like an old Mac)
+       Every menu item really works. The menus are buttons,
+       so they work with a mouse, a finger, or the keyboard.
+       ===================================================== -->
+  <nav class="menubar" aria-label="Menu bar">
+    <ul class="menus">
+      <li class="menu">
+        <button class="menu-title menu-title--app" type="button" aria-expanded="false" aria-controls="menu-app">
+          <svg class="icon" aria-hidden="true"><use href="#i-floppy"/></svg>
+          <span class="menu-app-name">Prompt Builder</span>
+        </button>
+        <ul class="menu-list" id="menu-app" hidden>
+          <li><button class="menu-item" type="button" data-action="about">About Prompt Builder…</button></li>
+        </ul>
+      </li>
+      <li class="menu">
+        <button class="menu-title" type="button" aria-expanded="false" aria-controls="menu-file">File</button>
+        <ul class="menu-list" id="menu-file" hidden>
+          <li><button class="menu-item" type="button" data-action="example">Fill with Example</button></li>
+          <li><button class="menu-item" type="button" data-action="clear">Clear Form…</button></li>
+          <li class="menu-sep" role="separator"></li>
+          <li><button class="menu-item" type="button" data-action="fixit">Go to Fix-it Prompts</button></li>
+        </ul>
+      </li>
+      <li class="menu">
+        <button class="menu-title" type="button" aria-expanded="false" aria-controls="menu-edit">Edit</button>
+        <ul class="menu-list" id="menu-edit" hidden>
+          <li><button class="menu-item" type="button" data-action="copy">Copy Prompt</button></li>
+          <li><button class="menu-item" type="button" data-action="preview">Show Prompt Preview</button></li>
+        </ul>
+      </li>
+      <li class="menu">
+        <button class="menu-title" type="button" aria-expanded="false" aria-controls="menu-help">Help</button>
+        <ul class="menu-list" id="menu-help" hidden>
+          <li><button class="menu-item" type="button" data-action="explainer">New to vibecoding?</button></li>
+          <li><button class="menu-item" type="button" data-action="fixit">The AI broke something…</button></li>
+        </ul>
+      </li>
+    </ul>
+    <!-- A live clock, just like the real menu bar -->
+    <time class="menubar-clock" id="clock" aria-hidden="true"></time>
+  </nav>
+
+  <!-- The "desktop": everything below the menu bar lives on it -->
+  <div class="desktop">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+    <header class="hero">
+      <div class="hero-title">
+        <h1>Prompt Builder</h1>
+        <p class="tagline">Tell the AI exactly what to build.</p>
+      </div>
+
+      <div class="hero-side">
+        <!-- The 3 steps, shown like icons on a Mac desktop -->
+        <ol class="steps" aria-label="How it works">
+          <li class="step">
+            <svg class="step-icon" aria-hidden="true"><use href="#i-doc"/></svg>
+            <span class="step-label">1. Fill in</span>
+          </li>
+          <li class="step">
+            <svg class="step-icon" aria-hidden="true"><use href="#i-clip"/></svg>
+            <span class="step-label">2. Copy</span>
+          </li>
+          <li class="step">
+            <svg class="step-icon" aria-hidden="true"><use href="#i-codex"/></svg>
+            <span class="step-label">3. Paste into Codex</span>
+          </li>
+        </ol>
+
+        <button class="balloon-btn" type="button" id="explainer-btn" aria-haspopup="dialog">
+          <span class="balloon-q" aria-hidden="true">?</span> New to vibecoding?
+        </button>
+      </div>
+    </header>
+
+    <main id="builder" tabindex="-1">
+
+      <!-- =====================================================
+           SECTION 1: THE PROMPT BUILDER (form + live preview)
+           ===================================================== -->
+      <div class="builder">
+
+        <!-- ---------- Window: Your Project (the form) ---------- -->
+        <section class="window" id="form-window" aria-labelledby="form-title">
+          <div class="titlebar">
+            <button class="shade-box" type="button" aria-expanded="true" aria-controls="form-body"></button>
+            <h2 class="window-title" id="form-title">Your Project</h2>
+          </div>
+          <div class="infobar">
+            <span id="filled-count">0 of 10 filled</span>
+            <span id="save-status">saves on this device</span>
+          </div>
+
+          <div class="window-body" id="form-body">
+
+            <div class="toolbar">
+              <button class="btn" type="button" id="example-btn">Fill with example</button>
+              <button class="btn" type="button" id="clear-btn">Clear form</button>
+              <span class="toolbar-note">stuck? the example shows what a good one looks like.</span>
+            </div>
+
+            <!-- A sticky note "stuck" on the window. On big screens it hangs off the corner. -->
+            <p class="sticky sticky--form">
+              psst. a vague prompt gets you a vague website. every box you fill in = a smarter AI.
+            </p>
+
+            <!-- Inline "are you sure?" box (we don't use alert() because it's ugly and blocks the page) -->
+            <div class="alert-box" id="confirm-box" role="alertdialog" aria-labelledby="confirm-text" hidden>
+              <svg class="alert-icon" aria-hidden="true"><use href="#i-caution"/></svg>
+              <p id="confirm-text">Are you sure?</p>
+              <div class="alert-actions">
+                <button class="btn btn-small" type="button" id="confirm-no">Cancel</button>
+                <button class="btn btn-small btn-default" type="button" id="confirm-yes">OK</button>
+              </div>
+            </div>
+
+            <form id="project-form" novalidate>
+
+              <!-- 1. Project name -->
+              <div class="field">
+                <label class="field-label" for="name"><span class="num">01</span> Project name</label>
+                <p class="helper" id="name-help">something catchy. you can change it later.</p>
+                <input class="input" type="text" id="name" maxlength="60" placeholder="e.g. EcoQuest" aria-describedby="name-help" autocomplete="off">
+              </div>
+
+              <!-- 2. Topic -->
+              <div class="field">
+                <label class="field-label" for="topic"><span class="num">02</span> Topic / subject</label>
+                <p class="helper" id="topic-help">"recycling" is ok. "waste segregation at home" is better.</p>
+                <input class="input" type="text" id="topic" maxlength="140" placeholder="e.g. recycling and waste segregation" aria-describedby="topic-help" autocomplete="off">
+              </div>
+
+              <!-- 3. Audience -->
+              <div class="field">
+                <label class="field-label" for="audience"><span class="num">03</span> Target audience</label>
+                <p class="helper" id="audience-help">who's going to scan your QR code?</p>
+                <input class="input" type="text" id="audience" maxlength="100" placeholder="e.g. Grade 7 students" aria-describedby="audience-help" autocomplete="off">
+              </div>
+
+              <!-- 4. Goal -->
+              <div class="field">
+                <label class="field-label" for="goal"><span class="num">04</span> Goal</label>
+                <p class="helper" id="goal-help">finish this sentence: "after using our site, users can…"</p>
+                <textarea class="input" id="goal" rows="3" maxlength="400" placeholder="e.g. sort trash into the right bins and explain why segregation matters" aria-describedby="goal-help"></textarea>
+              </div>
+
+              <!-- 5. Type of site -->
+              <div class="field">
+                <label class="field-label" for="site-type"><span class="num">05</span> Type of site</label>
+                <p class="helper" id="type-help">what will people mostly do on it?</p>
+                <select class="input select" id="site-type" aria-describedby="type-help">
+                  <option value="">Choose one…</option>
+                  <option value="info">Information site</option>
+                  <option value="quiz">Quiz site</option>
+                  <option value="game">Game</option>
+                  <option value="mix">Mix of these</option>
+                </select>
+              </div>
+
+              <!-- 6. Pages -->
+              <fieldset class="field">
+                <legend class="field-label"><span class="num">06</span> Pages</legend>
+                <p class="helper">tick the ones you need. need something else? add it below.</p>
+                <div class="check-grid">
+                  <label class="check"><input type="checkbox" name="pages" value="Home"><span>Home</span></label>
+                  <label class="check"><input type="checkbox" name="pages" value="Lessons"><span>Lessons</span></label>
+                  <label class="check"><input type="checkbox" name="pages" value="Quiz"><span>Quiz</span></label>
+                  <label class="check"><input type="checkbox" name="pages" value="Game"><span>Game</span></label>
+                  <label class="check"><input type="checkbox" name="pages" value="Gallery"><span>Gallery</span></label>
+                  <label class="check"><input type="checkbox" name="pages" value="About Us"><span>About Us</span></label>
+                  <label class="check"><input type="checkbox" name="pages" value="Sources/References"><span>Sources/References</span></label>
+                </div>
+                <div class="adder">
+                  <label class="adder-label" for="custom-page">+ custom page</label>
+                  <div class="adder-row">
+                    <input class="input" type="text" id="custom-page" maxlength="60" placeholder="e.g. Tips at Home" autocomplete="off">
+                    <button class="btn btn-small" type="button" data-chip-add="page">Add</button>
+                  </div>
+                  <ul class="chips" id="page-chips" aria-label="Custom pages"></ul>
+                </div>
+              </fieldset>
+
+              <!-- 7. Features -->
+              <fieldset class="field">
+                <legend class="field-label"><span class="num">07</span> Features</legend>
+                <p class="helper">the fun stuff. don't pick everything, start small.</p>
+                <div class="check-grid">
+                  <label class="check"><input type="checkbox" name="features" value="quiz"><span>Quiz with score at the end</span></label>
+                  <label class="check"><input type="checkbox" name="features" value="flashcards"><span>Flashcards</span></label>
+                  <label class="check"><input type="checkbox" name="features" value="gallery"><span>Image gallery</span></label>
+                  <label class="check"><input type="checkbox" name="features" value="timer"><span>Timer</span></label>
+                  <label class="check"><input type="checkbox" name="features" value="progress"><span>Progress bar</span></label>
+                  <label class="check"><input type="checkbox" name="features" value="leaderboard"><span>Leaderboard (saved on the device)</span></label>
+                  <label class="check"><input type="checkbox" name="features" value="darkmode"><span>Dark mode toggle</span></label>
+                  <label class="check"><input type="checkbox" name="features" value="sound"><span>Sound effects</span></label>
+                </div>
+                <div class="adder">
+                  <label class="adder-label" for="custom-feature">+ custom feature</label>
+                  <div class="adder-row">
+                    <input class="input" type="text" id="custom-feature" maxlength="80" placeholder="e.g. drag-and-drop sorting game" autocomplete="off">
+                    <button class="btn btn-small" type="button" data-chip-add="feature">Add</button>
+                  </div>
+                  <ul class="chips" id="feature-chips" aria-label="Custom features"></ul>
+                </div>
+              </fieldset>
+
+              <!-- 8. Look & feel -->
+              <fieldset class="field">
+                <legend class="field-label"><span class="num">08</span> Look &amp; feel</legend>
+                <p class="helper">how should it feel when someone opens it?</p>
+
+                <div class="sub">
+                  <label class="sub-label" for="style">Style</label>
+                  <select class="input select" id="style">
+                    <option value="">Choose a style…</option>
+                    <option value="fun">Fun &amp; colorful</option>
+                    <option value="clean">Clean &amp; simple</option>
+                    <option value="dark">Dark &amp; modern</option>
+                    <option value="cute">Cute &amp; soft</option>
+                    <option value="bold">Bold &amp; sporty</option>
+                  </select>
+                </div>
+
+                <div class="sub">
+                  <span class="sub-label" id="colors-label">Main colors</span>
+                  <div class="color-row" role="group" aria-labelledby="colors-label">
+                    <label class="color-pick">
+                      <input type="color" id="color1" value="#3a7d44">
+                      <span>color 1 <code id="color1-hex">#3a7d44</code></span>
+                    </label>
+                    <label class="color-pick">
+                      <input type="color" id="color2" value="#f2c94c">
+                      <span>color 2 <code id="color2-hex">#f2c94c</code></span>
+                    </label>
+                  </div>
+                  <label class="check check--small"><input type="checkbox" id="use-colors"><span>put these colors in the prompt</span></label>
+                </div>
+
+                <div class="sub">
+                  <label class="sub-label" for="color-names">Color names <span class="optional">(optional)</span></label>
+                  <input class="input" type="text" id="color-names" maxlength="100" placeholder="e.g. leaf green and sunny yellow" autocomplete="off">
+                </div>
+
+                <div class="sub">
+                  <label class="sub-label" for="inspiration">Inspiration <span class="optional">(optional)</span></label>
+                  <input class="input" type="text" id="inspiration" maxlength="160" placeholder="e.g. like a cartoon game app, with a cute mascot" autocomplete="off">
+                </div>
+              </fieldset>
+
+              <!-- 9. Language -->
+              <div class="field">
+                <label class="field-label" for="language"><span class="num">09</span> Language of the site</label>
+                <p class="helper" id="language-help">what language should the content be in?</p>
+                <select class="input select" id="language" aria-describedby="language-help">
+                  <option value="">Choose a language…</option>
+                  <option value="english">English</option>
+                  <option value="filipino">Filipino</option>
+                  <option value="bisaya">Bisaya</option>
+                  <option value="mix">Mix</option>
+                </select>
+              </div>
+
+              <!-- 10. Group members -->
+              <div class="field">
+                <label class="field-label" for="members"><span class="num">10</span> Group members</label>
+                <p class="helper" id="members-help">one name per line. goes on the About Us page.</p>
+                <textarea class="input" id="members" rows="4" maxlength="600" placeholder="e.g.&#10;Andrea Lim&#10;Miguel Tan&#10;Bea Villanueva" aria-describedby="members-help"></textarea>
+              </div>
+
+            </form>
+          </div>
+        </section>
+
+        <!-- ---------- Window: Prompt Preview ---------- -->
+        <section class="window preview-window" id="preview" aria-labelledby="preview-title">
+          <div class="titlebar">
+            <button class="shade-box" type="button" aria-expanded="true" aria-controls="preview-body"></button>
+            <h2 class="window-title" id="preview-title">Prompt Preview</h2>
+          </div>
+          <div class="infobar">
+            <span id="word-count">0 words</span>
+            <span>updates as you type</span>
+          </div>
+
+          <div class="window-body preview-body" id="preview-body">
+            <div class="prompt-scroll">
+              <!-- The generated prompt shows up here. tabindex="0" lets keyboard users scroll it. -->
+              <pre class="prompt-output" id="prompt-output" tabindex="0" aria-label="Your generated prompt"></pre>
+            </div>
+
+            <div class="strength">
+              <div class="strength-top">
+                <span id="strength-label">Prompt strength</span>
+                <strong id="strength-word">Weak</strong>
+              </div>
+              <div class="meter" id="meter" role="meter" aria-labelledby="strength-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="meter-fill" id="meter-fill"></div>
+              </div>
+              <p class="strength-hint" id="strength-hint"></p>
+            </div>
+
+            <div class="preview-actions">
+              <button class="btn btn-default btn-big" type="button" id="copy-btn">Copy prompt</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================
+           SECTION 2: FIX-IT PROMPTS
+           The cards are made by script.js (see FIXIT_CARDS there),
+           so adding a new card = adding a few lines of data.
+           ===================================================== -->
+      <section class="window fixit-window" id="fixit" aria-labelledby="fixit-title" tabindex="-1">
+        <div class="titlebar">
+          <button class="shade-box" type="button" aria-expanded="true" aria-controls="fixit-body"></button>
+          <h2 class="window-title" id="fixit-title">Fix-it Prompts</h2>
+        </div>
+        <div class="infobar">
+          <span>6 items</span>
+          <span>for when the AI gets it wrong</span>
+        </div>
+        <div class="window-body" id="fixit-body">
+          <p class="fixit-intro">
+            The AI built something weird? Totally normal. Pick a card, fill in the blanks,
+            copy, paste. <strong>One fix at a time</strong> works way better than five at once.
+          </p>
+          <div class="fixit-grid" id="fixit-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+    <footer class="site-footer">
+      <p>Made by Ethan · Built by vibecoding</p>
+    </footer>
+  </div>
+
+  <!-- Trash can in the corner (big screens only). Dragging isn't needed: click it to clear the form. -->
+  <button class="trash" type="button" id="trash-btn" aria-label="Trash: clear the form">
+    <svg aria-hidden="true"><use href="#i-trash"/></svg>
+    <span>Trash</span>
+  </button>
+
+  <!-- Floating button on phones: jumps down to the prompt -->
+  <button class="btn btn-default fab is-hidden" type="button" id="fab">View prompt ↓</button>
+
+  <!-- Little pop-up message ("Copied!") -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- =====================================================
+       MINI EXPLAINER: "New to vibecoding?"
+       A <dialog> is a built-in pop-up. It closes with Escape for free.
+       ===================================================== -->
+  <dialog class="window dialog" id="explainer" aria-labelledby="explainer-title">
+    <div class="titlebar">
+      <button class="shade-box close-box" type="button" data-close aria-label="Close"></button>
+      <h2 class="window-title" id="explainer-title">New to vibecoding?</h2>
+    </div>
+    <div class="dialog-body">
+      <p class="dialog-lead">You're the director, the AI is the builder. It only knows what you type.</p>
+
+      <ol class="loop" aria-label="The vibecoding loop">
+        <li><svg aria-hidden="true"><use href="#i-bubble"/></svg>Describe</li>
+        <li><svg aria-hidden="true"><use href="#i-mac"/></svg>AI builds</li>
+        <li><svg aria-hidden="true"><use href="#i-loupe"/></svg>You test</li>
+        <li><svg aria-hidden="true"><use href="#i-fix"/></svg>Say what to fix</li>
+        <li><svg aria-hidden="true"><use href="#i-loop"/></svg>Repeat</li>
+      </ol>
+
+      <ul class="dialog-tips">
+        <li><strong>Be specific.</strong> Names, colors, pages.</li>
+        <li><strong>Test everything.</strong> The AI can be wrong.</li>
+        <li><strong>One change at a time.</strong></li>
+      </ul>
+
+      <div class="dialog-actions">
+        <button class="btn btn-default" type="button" data-close>Got it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- "About Prompt Builder" box, like "About This Macintosh" -->
+  <dialog class="window dialog dialog--about" id="about" aria-labelledby="about-title">
+    <div class="titlebar">
+      <button class="shade-box close-box" type="button" data-close aria-label="Close"></button>
+      <h2 class="window-title" id="about-title">About Prompt Builder</h2>
+    </div>
+    <div class="dialog-body about-body">
+      <svg class="about-icon" aria-hidden="true"><use href="#i-floppy"/></svg>
+      <div>
+        <p class="about-name">Prompt Builder 1.0</p>
+        <p>Made by Ethan · Built by vibecoding</p>
+        <p class="about-small">HTML + CSS + JavaScript. 0 frameworks. 0 AI calls. The prompt is made by a template in script.js.</p>
+        <p class="about-row"><span>Your prompt:</span> <strong id="about-strength">Weak</strong></p>
+        <div class="meter meter--about" aria-hidden="true"><div class="meter-fill" id="about-meter-fill"></div></div>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
