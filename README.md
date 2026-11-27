@@ -2,6 +2,8 @@
 
 **Tell the AI exactly what to build.**
 
+**Live site:** https://promptbuilder-ace.vercel.app
+
 Prompt Builder is a small website for Grade 11 students who are learning to build
 educational websites by *vibecoding*: you describe what you want, an AI coding agent
 (like Codex) builds it, and you test it and tell it what to fix.
